@@ -3,6 +3,7 @@ import type { Player } from '../../core/types'
 import { ScrollPicker } from '../../ui/ScrollPicker'
 import {
   CARD_KEYS,
+  MAX_HAND_POINTS,
   cardLabel,
   cardValue,
   tallyCount,
@@ -201,7 +202,7 @@ export function HandForm({ players, handNumber, wild, initial, onSave, onCancel,
         ) : (
           <>
             <div className="field-label pad-label">Points in hand</div>
-            <ScrollPicker label={`${player.name} points`} value={d.typed} onChange={(n) => set(current, { ...empty, typed: n })} max={500} />
+            <ScrollPicker label={`${player.name} points`} value={d.typed} onChange={(n) => set(current, { ...empty, typed: n })} max={Math.max(MAX_HAND_POINTS, d.typed)} />
             <button className="link-btn" onClick={() => set(current, { ...empty })}>
               Count cards instead
             </button>
