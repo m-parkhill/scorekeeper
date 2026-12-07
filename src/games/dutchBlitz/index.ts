@@ -1,4 +1,5 @@
 import type { GameDefinition } from '../types'
+import { DECK_TOKENS } from './decks'
 import { DutchBlitzPlay } from './Play'
 import { outcome, standings, type DutchBlitzGame, type DutchBlitzRound, type DutchBlitzSettings } from './rules'
 import { DutchBlitzSettingsForm } from './Settings'
@@ -10,6 +11,7 @@ export const dutchBlitz: GameDefinition<DutchBlitzSettings, DutchBlitzRound> = {
   minPlayers: 2,
   maxPlayers: 8,
   defaultSettings: { targetScore: 75 },
+  playerTokens: DECK_TOKENS,
   SettingsForm: DutchBlitzSettingsForm,
   Play: DutchBlitzPlay,
   summarize(game: DutchBlitzGame) {

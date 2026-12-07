@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import type { GameRecord, GameTypeId } from '../core/types'
 
 /** What a game's play screen can do. Built generically by GameScreen. */
@@ -23,6 +23,15 @@ export interface SettingsFormProps<S> {
   playerNames: string[]
 }
 
+/** Something a player is identified by in a particular game, such as a deck. */
+export interface PlayerToken {
+  id: string
+  label: string
+  /** Becomes the player's color. */
+  color: string
+  icon: ReactNode
+}
+
 /**
  * Each game is a self-contained module: its own settings, round data shape,
  * scoring rules and entry UX. The core app knows nothing about scoring.
@@ -36,6 +45,11 @@ export interface GameDefinition<S = any, R = any> {
   /** Extra player-count rule beyond min/max; returns a message if unsupported. */
   playerCountError?(count: number): string | null
   defaultSettings: S
+  /**
+   * If set, each player picks one of these at setup (one per player) and it
+   * replaces the automatic color. Its length caps the player count.
+   */
+  playerTokens?: PlayerToken[]
   SettingsForm?: ComponentType<SettingsFormProps<S>>
   Play: ComponentType<PlayProps<S, R>>
   /** One-line status for the home screen's "in progress" list. */
