@@ -272,16 +272,15 @@ input { font: inherit; color: inherit; }
 .scroll-picker-item {
   flex: none; width: 56px; height: 60px; padding: 0; scroll-snap-align: center;
   border: none; background: none; color: var(--muted); cursor: pointer;
-  font: inherit; font-size: 1.15rem; font-variant-numeric: tabular-nums;
-  transition: font-size 0.1s, color 0.1s, background-color 0.1s;
+  /* Same type as .chip, so it matches the Blitz pile buttons above it. */
+  font: inherit; font-weight: 600; font-variant-numeric: tabular-nums;
+  transition: color 0.1s, background-color 0.1s;
 }
-.scroll-picker-item.near { font-size: 1.35rem; }
 /* Chosen: filled like a selected .chip (e.g. the Blitz pile count). */
 .scroll-picker-item.selected {
-  font-size: 1.75rem; font-weight: 700;
   background: var(--fill, var(--accent)); color: var(--on-fill, var(--accent-text)); border-radius: 10px;
 }
-.scroll-picker.unset .scroll-picker-item.selected { background: none; color: var(--muted); font-weight: 500; }
+.scroll-picker.unset .scroll-picker-item.selected { background: none; color: var(--muted); }
 
 /* ---------- stepper ---------- */
 .stepper { display: flex; align-items: stretch; gap: 8px; }
@@ -326,7 +325,13 @@ input { font: inherit; color: inherit; }
 .rank {
   width: 32px; height: 32px; flex: none; border-radius: 50%;
   display: grid; place-items: center;
-  background: var(--player); color: var(--on-player, #fff); font-weight: 700;
+  background: var(--player); color: #fff; font-weight: 700;
+}
+/* Just the number, for games where players already have a coloured icon. */
+.rank.plain {
+  width: auto; height: auto; min-width: 1.2em; border-radius: 0; background: none;
+  color: var(--muted); font-size: 0.95rem; font-weight: 500;
+  align-self: flex-start; margin-top: 4px;
 }
 .standing-main { flex: 1; min-width: 0; display: grid; gap: 6px; }
 .standing-line { display: flex; align-items: baseline; gap: 8px; }
