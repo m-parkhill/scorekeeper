@@ -100,14 +100,13 @@ export function ScrollPicker({ value, start = 0, onChange, min = 0, max, label }
       >
         {Array.from({ length: count }, (_, i) => {
           const n = min + i
-          const dist = Math.abs(n - pos)
           return (
             <button
               key={n}
               type="button"
               tabIndex={-1}
               aria-hidden
-              className={`scroll-picker-item ${dist === 0 ? 'selected' : dist === 1 ? 'near' : ''}`}
+              className={`scroll-picker-item ${n === pos ? 'selected' : ''}`}
               onClick={() => onChange(n)}
             >
               {n}
