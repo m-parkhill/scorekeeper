@@ -327,8 +327,12 @@ input { font: inherit; color: inherit; }
   display: grid; place-items: center;
   background: var(--player); color: #fff; font-weight: 700;
 }
-/* Neutral rank, for games where players already have a coloured icon. */
-.rank.plain { background: var(--surface-2); color: var(--text); }
+/* Just the number, for games where players already have a coloured icon. */
+.rank.plain {
+  width: auto; height: auto; min-width: 1.2em; border-radius: 0; background: none;
+  color: var(--muted); font-size: 0.95rem; font-weight: 500;
+  align-self: flex-start; margin-top: 4px;
+}
 .standing-main { flex: 1; min-width: 0; display: grid; gap: 6px; }
 .standing-line { display: flex; align-items: baseline; gap: 8px; }
 .standing-line .name { flex: 1; font-weight: 600; font-size: 1.1rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
