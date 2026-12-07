@@ -3,6 +3,8 @@ import type { Player } from '../../core/types'
 import { ScrollPicker } from '../../ui/ScrollPicker'
 import {
   CARD_KEYS,
+  cardLimit,
+  HAND_SIZE,
   MAX_HAND_POINTS,
   cardLabel,
   cardValue,
@@ -78,7 +80,8 @@ export function HandForm({ players, handNumber, wild, initial, onSave, onCancel,
     return null
   }
 
-  const addCard = (k: CardKey) => set(current, { wentOut: false, typed: null, cards: { ...d.cards, [k]: (d.cards[k] ?? 0) + 1 } })
+  const canAdd = (k: CardKey) => tallyCount(d.cards) < HAND_SIZE && (d.cards[k] ?? 0) < cardLimit(k)
+  const addCard = (k: CardKey) => canAdd(k) && set(current, { wentOut: false, typed: null, cards: { ...d.cards, [k]: (d.cards[k] ?? 0) + 1 } })
   const removeCard = (k: CardKey) => {
     const n = (d.cards[k] ?? 0) - 1
     const cards = { ...d.cards }
@@ -173,6 +176,7 @@ export function HandForm({ players, handNumber, wild, initial, onSave, onCancel,
                     key={k}
                     className={`pad-key ${isWild ? 'wild' : ''} ${k === 'JOKER' ? 'joker' : ''}`}
                     onClick={() => addCard(k)}
+                    disabled={!canAdd(k)}
                     aria-label={`Add ${cardLabel(k)}${k === wild ? ' (wild)' : ''}, ${cardValue(k, wild)} points`}
                   >
                     <span className="pad-rank">{k === 'JOKER' ? 'Jkr' : k}</span>

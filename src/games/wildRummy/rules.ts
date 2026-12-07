@@ -2,7 +2,9 @@ import type { GameRecord, Player } from '../../core/types'
 
 /**
  * Wild Rummy, as played at our table:
- *  - 13 hands of 7 cards. Hand 1 Aces are wild, hand 2 twos, … hand 13 Kings.
+ *  - One deck with 2 Jokers. 13 hands of 7 cards; each turn you pick up one and
+ *    discard one, so a hand never goes over 7.
+ *  - Hand 1 Aces are wild, hand 2 twos, … hand 13 Kings.
  *  - At the end of a hand, each player scores the cards left in their hand:
  *    number cards face value, J/Q/K 10, Aces 1, wild cards and Jokers 20.
  *    Whoever went out scores 0. Usually that's one player, but if someone goes
@@ -17,8 +19,17 @@ export type CardKey = Rank | 'JOKER'
 export const CARD_KEYS: CardKey[] = [...RANKS, 'JOKER']
 export const HAND_COUNT = RANKS.length
 export const HAND_SIZE = 7
-/** Most a player can be caught with: a full hand of wilds and Jokers. */
-export const MAX_HAND_POINTS = HAND_SIZE * 20
+
+/** How many of a card one deck has: 4 of each rank, 2 Jokers. */
+export function cardLimit(card: CardKey): number {
+  return card === 'JOKER' ? 2 : 4
+}
+
+/**
+ * Most a player can be caught with: all 6 wilds (2 Jokers + 4 of the wild
+ * rank) at 20 each, plus one 10-point card.
+ */
+export const MAX_HAND_POINTS = 6 * 20 + (HAND_SIZE - 6) * 10
 
 /** Counts of each card left in a player's hand. */
 export type CardTally = Partial<Record<CardKey, number>>
