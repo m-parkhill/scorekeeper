@@ -3,11 +3,11 @@ import type { PlayerToken } from '../types'
 
 /**
  * Dutch Blitz decks are told apart by the picture on the back of the cards.
- * The base game has four (pump, wagon, plow, bucket); the expansion pack adds
+ * The base game has four (pump, carriage, plow, bucket); the expansion pack adds
  * four more decks for up to 8 players, which we show with the same pictures in
  * different colours.
  */
-export type DeckSymbol = 'pump' | 'wagon' | 'plow' | 'bucket'
+export type DeckSymbol = 'pump' | 'carriage' | 'plow' | 'bucket'
 
 export interface Deck {
   id: string
@@ -16,7 +16,7 @@ export interface Deck {
   color: string
 }
 
-const SYMBOL_LABEL: Record<DeckSymbol, string> = { pump: 'Pump', wagon: 'Wagon', plow: 'Plow', bucket: 'Bucket' }
+const SYMBOL_LABEL: Record<DeckSymbol, string> = { pump: 'Pump', carriage: 'Carriage', plow: 'Plow', bucket: 'Bucket' }
 
 function deck(symbol: DeckSymbol, color: string, expansion = false): Deck {
   return {
@@ -29,11 +29,11 @@ function deck(symbol: DeckSymbol, color: string, expansion = false): Deck {
 
 export const DECKS: Deck[] = [
   deck('pump', '#3c9d5d'),
-  deck('wagon', '#d1495b'),
+  deck('carriage', '#d1495b'),
   deck('plow', '#2e86ab'),
   deck('bucket', '#e9b308'),
   deck('pump', '#8f5bbf', true),
-  deck('wagon', '#4b8b8b', true),
+  deck('carriage', '#4b8b8b', true),
   deck('plow', '#e06c9f', true),
   deck('bucket', '#a0522d', true),
 ]
@@ -53,10 +53,11 @@ const PATHS: Record<DeckSymbol, React.ReactNode> = {
       <path d="M6 21h12" />
     </>
   ),
-  // Farm wagon: bed, wheels, tongue.
-  wagon: (
+  // Carriage (buggy): body, folding top, wheels, shaft.
+  carriage: (
     <>
-      <path d="M4 8h14l-1 7H5z" />
+      <path d="M4 10h14l-1 5H5z" />
+      <path d="M5 10V5h6c2.5 0 4 2 4 5" />
       <circle cx="7" cy="18" r="2" />
       <circle cx="15" cy="18" r="2" />
       <path d="M18 11l4-2" />
