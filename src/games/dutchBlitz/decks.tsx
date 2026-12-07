@@ -3,39 +3,32 @@ import type { PlayerToken } from '../types'
 
 /**
  * Dutch Blitz decks are told apart by the picture on the back of the cards.
- * The base game has four (pump, carriage, plow, bucket); the expansion pack adds
- * four more decks for up to 8 players, which we show with the same pictures in
- * different colours.
+ * Per dutchblitz.com:
+ *  - Original (green box): green pump, red carriage, blue plow, yellow bucket.
+ *  - Purple Expansion Pack (for 5–8 players with the green or blue box):
+ *    orange hat, navy wheelbarrow, pink water can, purple butter churn.
+ * The Blue Expansion Pack reuses the original four pictures with the colours
+ * switched; the site doesn't say which colour goes with which, so it isn't here.
  */
-export type DeckSymbol = 'pump' | 'carriage' | 'plow' | 'bucket'
+export type DeckSymbol = 'pump' | 'carriage' | 'plow' | 'bucket' | 'hat' | 'wheelbarrow' | 'waterCan' | 'butterChurn'
 
 export interface Deck {
-  id: string
-  symbol: DeckSymbol
+  /** Stored on the player as their token; keep stable. */
+  id: DeckSymbol
   label: string
   color: string
-}
-
-const SYMBOL_LABEL: Record<DeckSymbol, string> = { pump: 'Pump', carriage: 'Carriage', plow: 'Plow', bucket: 'Bucket' }
-
-function deck(symbol: DeckSymbol, color: string, expansion = false): Deck {
-  return {
-    id: expansion ? `${symbol}-x` : symbol,
-    symbol,
-    label: expansion ? `${SYMBOL_LABEL[symbol]} (expansion)` : SYMBOL_LABEL[symbol],
-    color,
-  }
+  pack: 'original' | 'purple'
 }
 
 export const DECKS: Deck[] = [
-  deck('pump', '#3c9d5d'),
-  deck('carriage', '#d1495b'),
-  deck('plow', '#2e86ab'),
-  deck('bucket', '#e9b308'),
-  deck('pump', '#8f5bbf', true),
-  deck('carriage', '#4b8b8b', true),
-  deck('plow', '#e06c9f', true),
-  deck('bucket', '#a0522d', true),
+  { id: 'pump', label: 'Pump', color: '#3c9d5d', pack: 'original' },
+  { id: 'carriage', label: 'Carriage', color: '#d1495b', pack: 'original' },
+  { id: 'plow', label: 'Plow', color: '#2e86ab', pack: 'original' },
+  { id: 'bucket', label: 'Bucket', color: '#e9b308', pack: 'original' },
+  { id: 'hat', label: 'Hat', color: '#e8772e', pack: 'purple' },
+  { id: 'wheelbarrow', label: 'Wheelbarrow', color: '#2b3a67', pack: 'purple' },
+  { id: 'waterCan', label: 'Water can', color: '#e06c9f', pack: 'purple' },
+  { id: 'butterChurn', label: 'Butter churn', color: '#8f5bbf', pack: 'purple' },
 ]
 
 export function getDeck(id: string | undefined): Deck | undefined {
@@ -80,6 +73,43 @@ const PATHS: Record<DeckSymbol, React.ReactNode> = {
       <path d="M6 13h12" />
     </>
   ),
+  // Brimmed hat: crown, band, brim.
+  hat: (
+    <>
+      <path d="M7 16V9c0-3 10-3 10 0v7" />
+      <path d="M7 13h10" />
+      <path d="M2 16c3 3 17 3 20 0" />
+    </>
+  ),
+  // Wheelbarrow: tray, wheel, leg, handle.
+  wheelbarrow: (
+    <>
+      <path d="M2 8h13l-3 6H5z" />
+      <circle cx="17" cy="17" r="2.5" />
+      <path d="M12 14l3.5 2" />
+      <path d="M6 14v5" />
+      <path d="M2 8l-1-2" />
+    </>
+  ),
+  // Watering can: body, handle, spout, rose.
+  waterCan: (
+    <>
+      <path d="M4 10h10v9H4z" />
+      <path d="M6 10c0-4 6-4 6 0" />
+      <path d="M14 14l5-5" />
+      <path d="M18 7l3 3" />
+    </>
+  ),
+  // Butter churn: tapered barrel, hoops, dasher.
+  butterChurn: (
+    <>
+      <path d="M7 8h10l-1.5 13h-7z" />
+      <path d="M7.5 12h9" />
+      <path d="M8.3 17h7.4" />
+      <path d="M12 8V2" />
+      <path d="M10 3h4" />
+    </>
+  ),
 }
 
 /** Text/icon colour that reads on a deck colour: dark on light ones like the bucket's yellow. */
@@ -110,7 +140,7 @@ export function DeckIcon({ deckId, size = 32 }: { deckId: string | undefined; si
         strokeLinejoin="round"
         aria-hidden
       >
-        {PATHS[d.symbol]}
+        {PATHS[d.id]}
       </svg>
     </span>
   )

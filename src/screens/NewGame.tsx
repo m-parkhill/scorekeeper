@@ -151,8 +151,10 @@ export function NewGame({ def }: { def: GameDefinition }) {
                         }}
                       >
                         {t.icon}
-                        <span className="token-label">{t.label}</span>
-                        {owner && <span className="muted small">{owner.name.trim() || 'taken'}</span>}
+                        <span className="token-label">
+                          {t.label}
+                          {owner && <span className="muted small">{owner.name.trim() || 'taken'}</span>}
+                        </span>
                       </button>
                     )
                   })}
