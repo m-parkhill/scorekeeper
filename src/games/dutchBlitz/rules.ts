@@ -9,6 +9,8 @@ import type { GameRecord, Player } from '../../core/types'
  */
 
 export const BLITZ_PILE_SIZE = 10
+/** Cards in one player's deck, so the most they can ever get into the center. */
+export const DECK_SIZE = 40
 
 export interface DutchBlitzSettings {
   targetScore: number

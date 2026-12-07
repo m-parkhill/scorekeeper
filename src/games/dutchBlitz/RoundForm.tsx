@@ -1,49 +1,66 @@
 import { useState } from 'react'
 import type { Player } from '../../core/types'
-import { Stepper } from '../../ui/Stepper'
+import { ScrollPicker } from '../../ui/ScrollPicker'
 import { signed } from '../../ui/format'
-import { PlayerMark } from './decks'
-import { BLITZ_PILE_SIZE, roundPoints, type DutchBlitzRound } from './rules'
+import { inkOn, PlayerMark } from './decks'
+import { BLITZ_PILE_SIZE, DECK_SIZE, roundPoints, type DutchBlitzRound } from './rules'
 
 interface Props {
   players: Player[]
   roundNumber: number
   initial?: DutchBlitzRound
+  /** The round before this one, used to start each center-cards strip near that player's last count. */
+  previous?: DutchBlitzRound
   onSave(data: DutchBlitzRound): void
   onCancel(): void
   onDelete?(): void
 }
 
 interface Draft {
-  center: number
+  center: number | null
   blitzLeft: number | null
 }
+
+/** Where the center-cards strip starts for round 1: a typical count. */
+const TYPICAL_CENTER = 10
 
 /**
  * Mirrors how a Dutch Blitz round is actually counted at the table:
  * each player counts what's left in their Blitz pile (0–10, tap a chip),
- * then the center cards are sorted by back and counted (stepper or type).
+ * then the center cards are sorted by back and counted (swipe the number strip).
  */
-export function RoundForm({ players, roundNumber, initial, onSave, onCancel, onDelete }: Props) {
+export function RoundForm({ players, roundNumber, initial, previous, onSave, onCancel, onDelete }: Props) {
   const [draft, setDraft] = useState<Record<string, Draft>>(() =>
     Object.fromEntries(
       players.map((p) => {
         const e = initial?.byPlayer[p.id]
-        return [p.id, { center: e?.center ?? 0, blitzLeft: e?.blitzLeft ?? null }]
+        return [p.id, { center: e?.center ?? null, blitzLeft: e?.blitzLeft ?? null }]
       }),
     ),
   )
 
   const set = (id: string, patch: Partial<Draft>) => setDraft((d) => ({ ...d, [id]: { ...d[id], ...patch } }))
 
-  const missing = players.filter((p) => draft[p.id].blitzLeft === null)
-  const nobodyBlitzed = missing.length === 0 && players.every((p) => draft[p.id].blitzLeft! > 0)
+  const missingBlitz = players.filter((p) => draft[p.id].blitzLeft === null)
+  const missingCenter = players.filter((p) => draft[p.id].center === null)
+  const complete = missingBlitz.length === 0 && missingCenter.length === 0
+  const nobodyBlitzed = missingBlitz.length === 0 && players.every((p) => draft[p.id].blitzLeft! > 0)
+
+  const who = (ps: Player[]) => (ps.length === 1 ? ps[0].name : `${ps.length} players`)
+  const saveLabel = missingBlitz.length
+    ? `Set Blitz pile for ${who(missingBlitz)}`
+    : missingCenter.length
+      ? `Set center for ${who(missingCenter)}`
+      : 'Save round'
+
+  const startCenter = (id: string) =>
+    Math.min(DECK_SIZE, previous?.byPlayer[id]?.center ?? TYPICAL_CENTER)
 
   const save = () => {
-    if (missing.length) return
+    if (!complete) return
     onSave({
       byPlayer: Object.fromEntries(
-        players.map((p) => [p.id, { center: draft[p.id].center, blitzLeft: draft[p.id].blitzLeft! }]),
+        players.map((p) => [p.id, { center: draft[p.id].center!, blitzLeft: draft[p.id].blitzLeft! }]),
       ),
     })
   }
@@ -57,9 +74,15 @@ export function RoundForm({ players, roundNumber, initial, onSave, onCancel, onD
 
       {players.map((p) => {
         const d = draft[p.id]
-        const pts = d.blitzLeft === null ? null : roundPoints({ center: d.center, blitzLeft: d.blitzLeft })
+        const pts =
+          d.blitzLeft === null || d.center === null ? null : roundPoints({ center: d.center, blitzLeft: d.blitzLeft })
         return (
-          <section key={p.id} className="card player-entry" style={{ '--player': p.color } as React.CSSProperties}>
+          <section
+            key={p.id}
+            className="card player-entry"
+            // Selections in this player's card use their deck colour.
+            style={{ '--player': p.color, '--fill': p.color, '--on-fill': inkOn(p.color) } as React.CSSProperties}
+          >
             <div className="player-entry-head">
               <PlayerMark player={p} size={28} />
               <h2>{p.name}</h2>
@@ -90,9 +113,15 @@ export function RoundForm({ players, roundNumber, initial, onSave, onCancel, onD
 
             <div className="field">
               <div className="field-label">
-                Cards in center <span className="muted">+1 each</span>
+                Cards in center <span className="muted">+1 each{d.center === null && ' · swipe or tap to set'}</span>
               </div>
-              <Stepper label={`${p.name} cards in center`} value={d.center} onChange={(n) => set(p.id, { center: n })} max={120} />
+              <ScrollPicker
+                label={`${p.name} cards in center`}
+                value={d.center}
+                start={startCenter(p.id)}
+                onChange={(n) => set(p.id, { center: n })}
+                max={Math.max(DECK_SIZE, d.center ?? 0)}
+              />
             </div>
           </section>
         )
@@ -110,8 +139,8 @@ export function RoundForm({ players, roundNumber, initial, onSave, onCancel, onD
         <button className="btn secondary" onClick={onCancel}>
           Cancel
         </button>
-        <button className="btn primary" onClick={save} disabled={missing.length > 0}>
-          {missing.length ? `Set Blitz pile for ${missing.length === 1 ? missing[0].name : `${missing.length} players`}` : 'Save round'}
+        <button className="btn primary" onClick={save} disabled={!complete}>
+          {saveLabel}
         </button>
       </div>
     </div>

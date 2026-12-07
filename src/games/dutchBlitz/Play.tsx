@@ -22,6 +22,7 @@ export function DutchBlitzPlay({ game, actions }: PlayProps<DutchBlitzSettings, 
         key={editing?.id ?? 'new'}
         players={game.players}
         roundNumber={idx + 1}
+        previous={game.rounds[idx - 1]?.data}
         initial={editing?.data}
         onCancel={back}
         onSave={(data) => {
