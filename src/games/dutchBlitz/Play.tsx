@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { PlayProps } from '../types'
 import { num, signed } from '../../ui/format'
+import { inkOn, PlayerMark } from './decks'
 import { RoundForm } from './RoundForm'
 import { outcome, roundPoints, runningTotals, standings, type DutchBlitzRound, type DutchBlitzSettings } from './rules'
 
@@ -77,10 +78,11 @@ export function DutchBlitzPlay({ game, actions }: PlayProps<DutchBlitzSettings, 
         </div>
         <ol>
           {rows.map(({ player, total, last }, i) => (
-            <li key={player.id} style={{ '--player': player.color } as React.CSSProperties}>
+            <li key={player.id} style={{ '--player': player.color, '--on-player': inkOn(player.color) } as React.CSSProperties}>
               <span className="rank">{i + 1}</span>
               <div className="standing-main">
                 <div className="standing-line">
+                  {player.token && <PlayerMark player={player} size={24} />}
                   <span className="name">{player.name}</span>
                   {last !== null && <span className={`delta ${last < 0 ? 'neg' : 'pos'}`}>{signed(last)}</span>}
                   <span className="total">{num(total)}</span>
@@ -106,7 +108,7 @@ export function DutchBlitzPlay({ game, actions }: PlayProps<DutchBlitzSettings, 
                   <th />
                   {game.players.map((p) => (
                     <th key={p.id} style={{ '--player': p.color } as React.CSSProperties}>
-                      <span className="dot" /> {p.name}
+                      <PlayerMark player={p} size={18} /> {p.name}
                     </th>
                   ))}
                 </tr>

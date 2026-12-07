@@ -11,12 +11,17 @@ import { TopBar } from '../ui/TopBar'
 interface Row {
   key: string
   name: string
+  /** Chosen player token (e.g. Dutch Blitz deck), for games that have them. */
+  token?: string
 }
 
 export function NewGame({ def }: { def: GameDefinition }) {
+  const tokens = def.playerTokens
+  const maxPlayers = tokens ? Math.min(def.maxPlayers, tokens.length) : def.maxPlayers
   const [rows, setRows] = useState<Row[]>(() =>
-    Array.from({ length: def.minPlayers }, () => ({ key: newId(), name: '' })),
+    Array.from({ length: def.minPlayers }, (_, i) => ({ key: newId(), name: '', token: tokens?.[i]?.id })),
   )
+  const [picking, setPicking] = useState<string | null>(null)
   const [settings, setSettings] = useState(def.defaultSettings)
   const router = useRouter()
   // Read after mount so server and client first renders match.
@@ -29,12 +34,18 @@ export function NewGame({ def }: { def: GameDefinition }) {
   const named = rows.filter((r) => r.name.trim())
   const dupes = named.length !== new Set(named.map((r) => r.name.trim().toLowerCase())).size
   const countError = named.length >= def.minPlayers ? (def.playerCountError?.(named.length) ?? null) : null
-  const canStart = named.length >= def.minPlayers && named.length <= def.maxPlayers && !dupes && !countError
+  const canStart = named.length >= def.minPlayers && named.length <= maxPlayers && !dupes && !countError
+
+  const tokenFor = (r: Row) => tokens?.find((t) => t.id === r.token)
+  const rowColor = (r: Row, i: number) => tokenFor(r)?.color ?? PLAYER_COLORS[i % PLAYER_COLORS.length]
 
   const addRow = (name = '') => {
-    if (rows.length >= def.maxPlayers) return
+    if (rows.length >= maxPlayers) return
     const key = newId()
-    setRows((rs) => [...rs, { key, name }])
+    setRows((rs) => {
+      const taken = new Set(rs.map((r) => r.token))
+      return [...rs, { key, name, token: tokens?.find((t) => !taken.has(t.id))?.id }]
+    })
     if (!name) setTimeout(() => inputs.current[key]?.focus(), 0)
   }
 
@@ -55,7 +66,12 @@ export function NewGame({ def }: { def: GameDefinition }) {
 
   const start = () => {
     if (!canStart) return
-    const players = named.map((r, i) => ({ id: newId(), name: r.name.trim(), color: PLAYER_COLORS[i % PLAYER_COLORS.length] }))
+    const players = named.map((r, i) => ({
+      id: newId(),
+      name: r.name.trim(),
+      color: rowColor(r, i),
+      ...(tokenFor(r) ? { token: r.token } : {}),
+    }))
     rememberPlayers(players.map((p) => p.name))
     const game = createGame(def.id, players, settings)
     gameStore.put(game)
@@ -70,8 +86,20 @@ export function NewGame({ def }: { def: GameDefinition }) {
         <h2 className="section-title">Players</h2>
         <ol className="player-inputs">
           {rows.map((r, i) => (
-            <li key={r.key} style={{ '--player': PLAYER_COLORS[i % PLAYER_COLORS.length] } as React.CSSProperties}>
-              <span className="dot" />
+            <li key={r.key} style={{ '--player': rowColor(r, i) } as React.CSSProperties}>
+              {tokens ? (
+                <button
+                  type="button"
+                  className="token-btn"
+                  aria-label={`${tokenFor(r)?.label ?? 'Choose'} — change for ${r.name.trim() || `player ${i + 1}`}`}
+                  aria-expanded={picking === r.key}
+                  onClick={() => setPicking((k) => (k === r.key ? null : r.key))}
+                >
+                  {tokenFor(r)?.icon ?? <span className="dot" />}
+                </button>
+              ) : (
+                <span className="dot" />
+              )}
               <input
                 ref={(el) => {
                   inputs.current[r.key] = el
@@ -100,10 +128,42 @@ export function NewGame({ def }: { def: GameDefinition }) {
               >
                 ×
               </button>
+              {tokens && picking === r.key && (
+                <div className="token-picker" role="radiogroup" aria-label={`Choose for ${r.name.trim() || `player ${i + 1}`}`}>
+                  {tokens.map((t) => {
+                    const owner = rows.find((x) => x.token === t.id && x.key !== r.key)
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={r.token === t.id}
+                        className={`token-option ${r.token === t.id ? 'selected' : ''}`}
+                        style={{ '--player': t.color } as React.CSSProperties}
+                        onClick={() => {
+                          // Picking another player's token swaps the two.
+                          setRows((rs) =>
+                            rs.map((x) =>
+                              x.key === r.key ? { ...x, token: t.id } : owner && x.key === owner.key ? { ...x, token: r.token } : x,
+                            ),
+                          )
+                          setPicking(null)
+                        }}
+                      >
+                        {t.icon}
+                        <span className="token-label">
+                          {t.label}
+                          {owner && <span className="muted small">{owner.name.trim() || 'taken'}</span>}
+                        </span>
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
             </li>
           ))}
         </ol>
-        {rows.length < def.maxPlayers && (
+        {rows.length < maxPlayers && (
           <button className="btn secondary full" onClick={() => addRow()}>
             + Add player
           </button>

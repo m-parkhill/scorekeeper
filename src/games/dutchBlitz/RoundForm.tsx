@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Player } from '../../core/types'
 import { Stepper } from '../../ui/Stepper'
 import { signed } from '../../ui/format'
+import { PlayerMark } from './decks'
 import { BLITZ_PILE_SIZE, roundPoints, type DutchBlitzRound } from './rules'
 
 interface Props {
@@ -60,7 +61,7 @@ export function RoundForm({ players, roundNumber, initial, onSave, onCancel, onD
         return (
           <section key={p.id} className="card player-entry" style={{ '--player': p.color } as React.CSSProperties}>
             <div className="player-entry-head">
-              <span className="dot" />
+              <PlayerMark player={p} size={28} />
               <h2>{p.name}</h2>
               <span className={`round-pts ${pts === null ? 'pending' : pts < 0 ? 'neg' : 'pos'}`}>
                 {pts === null ? '—' : signed(pts)}

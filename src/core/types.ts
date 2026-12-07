@@ -18,6 +18,11 @@ export interface Player {
   id: string
   name: string
   color: string
+  /**
+   * Optional game-specific identity, chosen at setup from the game's
+   * `playerTokens` (e.g. which Dutch Blitz deck the player is using).
+   */
+  token?: string
 }
 
 export interface Round<R = unknown> {

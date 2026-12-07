@@ -192,7 +192,29 @@ input { font: inherit; color: inherit; }
 }
 
 .player-inputs { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 8px; }
-.player-inputs li { display: flex; align-items: center; gap: 6px; }
+.player-inputs li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+/* game-specific player tokens (e.g. Dutch Blitz decks) */
+.deck-icon {
+  display: inline-grid; place-items: center; flex: none; border-radius: 50%;
+  background: var(--player); color: #fff;
+}
+.token-btn {
+  flex: none; display: grid; place-items: center;
+  width: 40px; height: var(--tap); padding: 0; border: none; background: none; cursor: pointer;
+}
+.token-picker {
+  flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px;
+  padding: 8px; border-radius: 10px; background: var(--surface-2);
+}
+.token-option {
+  display: flex; align-items: center; gap: 8px; min-height: var(--tap); padding: 4px 8px;
+  border-radius: 10px; border: 1px solid var(--border); background: var(--bg); color: inherit;
+  font: inherit; text-align: left; cursor: pointer;
+}
+.token-option .token-label { flex: 1; min-width: 0; display: grid; font-weight: 600; line-height: 1.2; }
+.token-option .token-label .muted { font-weight: 400; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.token-option.selected { border-color: var(--player); box-shadow: inset 0 0 0 1px var(--player); }
 .player-inputs input {
   flex: 1; min-width: 0;
   height: var(--tap);
@@ -273,7 +295,7 @@ input { font: inherit; color: inherit; }
 .rank {
   width: 32px; height: 32px; flex: none; border-radius: 50%;
   display: grid; place-items: center;
-  background: var(--player); color: #fff; font-weight: 700;
+  background: var(--player); color: var(--on-player, #fff); font-weight: 700;
 }
 .standing-main { flex: 1; min-width: 0; display: grid; gap: 6px; }
 .standing-line { display: flex; align-items: baseline; gap: 8px; }
@@ -292,6 +314,8 @@ table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nu
 th, td { padding: 8px 6px; text-align: right; white-space: nowrap; }
 thead th { font-size: 0.85rem; font-weight: 600; border-bottom: 1px solid var(--border); }
 thead th .dot { width: 8px; height: 8px; vertical-align: middle; }
+thead th .deck-icon { vertical-align: middle; }
+.standing-line .deck-icon { align-self: center; }
 tbody th { text-align: left; color: var(--muted); font-weight: 500; width: 2.5em; }
 tbody tr { border-top: 1px solid var(--border); }
 tbody tr:first-child { border-top: none; }
