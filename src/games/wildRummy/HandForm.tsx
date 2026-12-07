@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import type { Player } from '../../core/types'
-import { Stepper } from '../../ui/Stepper'
+import { ScrollPicker } from '../../ui/ScrollPicker'
 import {
   CARD_KEYS,
+  cardLimit,
+  HAND_SIZE,
+  MAX_HAND_POINTS,
   cardLabel,
   cardValue,
   tallyCount,
@@ -27,7 +30,7 @@ interface Props {
 interface Draft {
   wentOut: boolean
   cards: CardTally
-  /** Set when the scorekeeper typed a total instead of counting cards. */
+  /** Set when the scorekeeper entered a total instead of counting cards. */
   typed: number | null
 }
 
@@ -77,7 +80,8 @@ export function HandForm({ players, handNumber, wild, initial, onSave, onCancel,
     return null
   }
 
-  const addCard = (k: CardKey) => set(current, { wentOut: false, typed: null, cards: { ...d.cards, [k]: (d.cards[k] ?? 0) + 1 } })
+  const canAdd = (k: CardKey) => tallyCount(d.cards) < HAND_SIZE && (d.cards[k] ?? 0) < cardLimit(k)
+  const addCard = (k: CardKey) => canAdd(k) && set(current, { wentOut: false, typed: null, cards: { ...d.cards, [k]: (d.cards[k] ?? 0) + 1 } })
   const removeCard = (k: CardKey) => {
     const n = (d.cards[k] ?? 0) - 1
     const cards = { ...d.cards }
@@ -172,6 +176,7 @@ export function HandForm({ players, handNumber, wild, initial, onSave, onCancel,
                     key={k}
                     className={`pad-key ${isWild ? 'wild' : ''} ${k === 'JOKER' ? 'joker' : ''}`}
                     onClick={() => addCard(k)}
+                    disabled={!canAdd(k)}
                     aria-label={`Add ${cardLabel(k)}${k === wild ? ' (wild)' : ''}, ${cardValue(k, wild)} points`}
                   >
                     <span className="pad-rank">{k === 'JOKER' ? 'Jkr' : k}</span>
@@ -195,13 +200,13 @@ export function HandForm({ players, handNumber, wild, initial, onSave, onCancel,
               </div>
             )}
             <button className="link-btn" onClick={() => set(current, { ...empty, typed: tallyPoints(d.cards, wild) })}>
-              Type a total instead
+              Enter a total instead
             </button>
           </>
         ) : (
           <>
             <div className="field-label pad-label">Points in hand</div>
-            <Stepper label={`${player.name} points`} value={d.typed} onChange={(n) => set(current, { ...empty, typed: n })} max={500} />
+            <ScrollPicker label={`${player.name} points`} value={d.typed} onChange={(n) => set(current, { ...empty, typed: n })} max={Math.max(MAX_HAND_POINTS, d.typed)} />
             <button className="link-btn" onClick={() => set(current, { ...empty })}>
               Count cards instead
             </button>

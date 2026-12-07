@@ -282,21 +282,6 @@ input { font: inherit; color: inherit; }
 }
 .scroll-picker.unset .scroll-picker-item.selected { background: none; color: var(--muted); }
 
-/* ---------- stepper ---------- */
-.stepper { display: flex; align-items: stretch; gap: 8px; }
-.stepper button {
-  width: 64px; height: 56px; flex: none;
-  border-radius: 12px; border: 1px solid var(--border); background: var(--bg);
-  font-size: 1.6rem; font-weight: 600;
-}
-.stepper button:active:not(:disabled) { background: var(--accent-soft); }
-.stepper input {
-  flex: 1; min-width: 0; width: 0; height: 56px;
-  text-align: center; font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums;
-  border-radius: 12px; border: 1px solid var(--border); background: var(--bg);
-}
-.stepper input:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
-
 /* ---------- round entry ---------- */
 .round-form { display: flex; flex-direction: column; gap: 12px; }
 .player-entry { border-left: 6px solid var(--player); }

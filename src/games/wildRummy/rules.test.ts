@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cardValue, outcome, standings, tallyPoints, totals, wildForHand, wildLabel, type WildRummyGame } from './rules'
+import { cardLimit, cardValue, HAND_SIZE, MAX_HAND_POINTS, outcome, standings, tallyPoints, totals, wildForHand, wildLabel, type WildRummyGame } from './rules'
 
 const players = [
   { id: 'a', name: 'Ann', color: '' },
@@ -18,6 +18,13 @@ function game(points: [number, number][]): WildRummyGame {
 }
 
 describe('wild rummy', () => {
+  it('caps a hand at 6 wilds plus a 10, from one deck', () => {
+    expect(MAX_HAND_POINTS).toBe(130)
+    expect(cardLimit('JOKER') + cardLimit('5')).toBe(6) // 2 Jokers + 4 of the wild rank
+    expect(HAND_SIZE).toBe(7)
+    expect(tallyPoints({ JOKER: 2, '5': 4, K: 1 }, '5')).toBe(MAX_HAND_POINTS)
+  })
+
   it('rotates the wild rank A through K over 13 hands', () => {
     expect(wildForHand(0)).toBe('A')
     expect(wildForHand(1)).toBe('2')
