@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Player } from '../../core/types'
-import { Stepper } from '../../ui/Stepper'
+import { ScrollPicker } from '../../ui/ScrollPicker'
 import {
   CARD_KEYS,
   cardLabel,
@@ -27,7 +27,7 @@ interface Props {
 interface Draft {
   wentOut: boolean
   cards: CardTally
-  /** Set when the scorekeeper typed a total instead of counting cards. */
+  /** Set when the scorekeeper entered a total instead of counting cards. */
   typed: number | null
 }
 
@@ -195,13 +195,13 @@ export function HandForm({ players, handNumber, wild, initial, onSave, onCancel,
               </div>
             )}
             <button className="link-btn" onClick={() => set(current, { ...empty, typed: tallyPoints(d.cards, wild) })}>
-              Type a total instead
+              Enter a total instead
             </button>
           </>
         ) : (
           <>
             <div className="field-label pad-label">Points in hand</div>
-            <Stepper label={`${player.name} points`} value={d.typed} onChange={(n) => set(current, { ...empty, typed: n })} max={500} />
+            <ScrollPicker label={`${player.name} points`} value={d.typed} onChange={(n) => set(current, { ...empty, typed: n })} max={500} />
             <button className="link-btn" onClick={() => set(current, { ...empty })}>
               Count cards instead
             </button>
