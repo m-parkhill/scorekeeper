@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { Player } from '../../core/types'
-import { Stepper } from '../../ui/Stepper'
+import { ScrollPicker } from '../../ui/ScrollPicker'
 import { signed } from '../../ui/format'
 import { PlayerMark } from './decks'
-import { BLITZ_PILE_SIZE, roundPoints, type DutchBlitzRound } from './rules'
+import { BLITZ_PILE_SIZE, DECK_SIZE, roundPoints, type DutchBlitzRound } from './rules'
 
 interface Props {
   players: Player[]
@@ -22,7 +22,7 @@ interface Draft {
 /**
  * Mirrors how a Dutch Blitz round is actually counted at the table:
  * each player counts what's left in their Blitz pile (0–10, tap a chip),
- * then the center cards are sorted by back and counted (stepper or type).
+ * then the center cards are sorted by back and counted (swipe the number strip).
  */
 export function RoundForm({ players, roundNumber, initial, onSave, onCancel, onDelete }: Props) {
   const [draft, setDraft] = useState<Record<string, Draft>>(() =>
@@ -92,7 +92,7 @@ export function RoundForm({ players, roundNumber, initial, onSave, onCancel, onD
               <div className="field-label">
                 Cards in center <span className="muted">+1 each</span>
               </div>
-              <Stepper label={`${p.name} cards in center`} value={d.center} onChange={(n) => set(p.id, { center: n })} max={120} />
+              <ScrollPicker label={`${p.name} cards in center`} value={d.center} onChange={(n) => set(p.id, { center: n })} max={Math.max(DECK_SIZE, d.center)} />
             </div>
           </section>
         )
