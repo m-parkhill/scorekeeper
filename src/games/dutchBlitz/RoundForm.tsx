@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { Player } from '../../core/types'
 import { ScrollPicker } from '../../ui/ScrollPicker'
 import { signed } from '../../ui/format'
-import { PlayerMark } from './decks'
+import { inkOn, PlayerMark } from './decks'
 import { BLITZ_PILE_SIZE, DECK_SIZE, roundPoints, type DutchBlitzRound } from './rules'
 
 interface Props {
@@ -77,7 +77,12 @@ export function RoundForm({ players, roundNumber, initial, previous, onSave, onC
         const pts =
           d.blitzLeft === null || d.center === null ? null : roundPoints({ center: d.center, blitzLeft: d.blitzLeft })
         return (
-          <section key={p.id} className="card player-entry" style={{ '--player': p.color } as React.CSSProperties}>
+          <section
+            key={p.id}
+            className="card player-entry"
+            // Selections in this player's card use their deck colour.
+            style={{ '--player': p.color, '--fill': p.color, '--on-fill': inkOn(p.color) } as React.CSSProperties}
+          >
             <div className="player-entry-head">
               <PlayerMark player={p} size={28} />
               <h2>{p.name}</h2>
