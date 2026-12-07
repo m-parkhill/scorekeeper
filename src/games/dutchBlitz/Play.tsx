@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { PlayProps } from '../types'
 import { num, signed } from '../../ui/format'
-import { PlayerMark } from './decks'
+import { inkOn, PlayerMark } from './decks'
 import { RoundForm } from './RoundForm'
 import { outcome, roundPoints, runningTotals, standings, type DutchBlitzRound, type DutchBlitzSettings } from './rules'
 
@@ -78,7 +78,7 @@ export function DutchBlitzPlay({ game, actions }: PlayProps<DutchBlitzSettings, 
         </div>
         <ol>
           {rows.map(({ player, total, last }, i) => (
-            <li key={player.id} style={{ '--player': player.color } as React.CSSProperties}>
+            <li key={player.id} style={{ '--player': player.color, '--on-player': inkOn(player.color) } as React.CSSProperties}>
               <span className="rank">{i + 1}</span>
               <div className="standing-main">
                 <div className="standing-line">

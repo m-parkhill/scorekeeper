@@ -28,10 +28,10 @@ function deck(symbol: DeckSymbol, color: string, expansion = false): Deck {
 }
 
 export const DECKS: Deck[] = [
-  deck('pump', '#2e86ab'),
-  deck('wagon', '#3c9d5d'),
-  deck('plow', '#d1495b'),
-  deck('bucket', '#e8a33d'),
+  deck('pump', '#3c9d5d'),
+  deck('wagon', '#d1495b'),
+  deck('plow', '#2e86ab'),
+  deck('bucket', '#e9b308'),
   deck('pump', '#8f5bbf', true),
   deck('wagon', '#4b8b8b', true),
   deck('plow', '#e06c9f', true),
@@ -81,12 +81,23 @@ const PATHS: Record<DeckSymbol, React.ReactNode> = {
   ),
 }
 
+/** Text/icon colour that reads on a deck colour: dark on light ones like the bucket's yellow. */
+export function inkOn(hex: string): string {
+  const n = parseInt(hex.slice(1), 16)
+  const [r, g, b] = [n >> 16, (n >> 8) & 255, n & 255]
+  return 0.299 * r + 0.587 * g + 0.114 * b > 160 ? '#1d1d1b' : '#fff'
+}
+
 /** The deck's picture in a circle of the deck's colour. */
 export function DeckIcon({ deckId, size = 32 }: { deckId: string | undefined; size?: number }) {
   const d = getDeck(deckId)
   if (!d) return <span className="dot" />
   return (
-    <span className="deck-icon" style={{ '--player': d.color, width: size, height: size } as React.CSSProperties} title={d.label}>
+    <span
+      className="deck-icon"
+      style={{ '--player': d.color, color: inkOn(d.color), width: size, height: size } as React.CSSProperties}
+      title={d.label}
+    >
       <svg
         viewBox="0 0 24 24"
         width={size * 0.62}

@@ -294,7 +294,7 @@ input { font: inherit; color: inherit; }
 .rank {
   width: 32px; height: 32px; flex: none; border-radius: 50%;
   display: grid; place-items: center;
-  background: var(--player); color: #fff; font-weight: 700;
+  background: var(--player); color: var(--on-player, #fff); font-weight: 700;
 }
 .standing-main { flex: 1; min-width: 0; display: grid; gap: 6px; }
 .standing-line { display: flex; align-items: baseline; gap: 8px; }
