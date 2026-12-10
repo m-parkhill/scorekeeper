@@ -265,6 +265,7 @@ input { font: inherit; color: inherit; }
   scroll-snap-type: x mandatory; scrollbar-width: none;
   padding-inline: calc(50% - 28px);
   border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
   mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
 }
 .scroll-picker-track::-webkit-scrollbar { display: none; }

@@ -14,6 +14,11 @@ interface Props {
 /** Width of one number cell, in px. Must match `.scroll-picker-item` in globals.css. */
 const ITEM = 56
 
+/** The number in the middle of the strip right now. */
+function centeredIn(el: HTMLElement, min: number, max: number) {
+  return Math.min(max, Math.max(min, min + Math.round(el.scrollLeft / ITEM)))
+}
+
 /**
  * A horizontal strip of numbers that snaps to the one in the middle.
  * Swipe to scroll through, or tap a number to jump to it. Arrow keys work too.
@@ -29,11 +34,7 @@ export function ScrollPicker({ value, start = 0, onChange, min = 0, max, label }
   /** The number in the middle: the value, or the starting point while unset. */
   const pos = Math.min(max, Math.max(min, value ?? start))
 
-  const centered = () => {
-    const el = ref.current
-    if (!el) return pos
-    return Math.min(max, Math.max(min, min + Math.round(el.scrollLeft / ITEM)))
-  }
+  const centered = () => (ref.current ? centeredIn(ref.current, min, max) : pos)
 
   // Bring the value to the middle when it changes from outside (a tap, an
   // arrow key, or opening the form). Changes that came from scrolling are
@@ -43,10 +44,13 @@ export function ScrollPicker({ value, start = 0, onChange, min = 0, max, label }
     const el = ref.current
     const wasFirst = first.current
     first.current = false
-    if (!el || centered() === pos) return
+    if (!el || centeredIn(el, min, max) === pos) return
     target.current = pos
-    el.scrollTo({ left: (pos - min) * ITEM, behavior: wasFirst ? 'instant' : 'smooth' })
-  }, [pos, min])
+    const left = (pos - min) * ITEM
+    // Not scrollTo's `behavior: 'instant'`: Safari before 17 rejects that value.
+    if (wasFirst) el.scrollLeft = left
+    else el.scrollTo({ left, behavior: 'smooth' })
+  }, [pos, min, max])
 
   useEffect(() => () => cancelAnimationFrame(frame.current), [])
 
