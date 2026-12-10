@@ -47,7 +47,7 @@ function GameList({ title, games }: { title: string; games: GameRecord[] }) {
           const def = getGame(g.type)
           return (
             <li key={g.id}>
-              <Link className="card game-row" href={`/game/${g.id}`}>
+              <Link className="card game-row" href={`/game?id=${g.id}`}>
                 <div className="game-row-top">
                   <strong>{gameName(g.type)}</strong>
                   <span className="muted small">{relativeTime(g.updatedAt)}</span>

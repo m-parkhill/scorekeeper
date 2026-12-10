@@ -75,7 +75,7 @@ export function NewGame({ def }: { def: GameDefinition }) {
     rememberPlayers(players.map((p) => p.name))
     const game = createGame(def.id, players, settings)
     gameStore.put(game)
-    router.replace(`/game/${game.id}`)
+    router.replace(`/game?id=${game.id}`)
   }
 
   return (

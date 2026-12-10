@@ -14,7 +14,7 @@ Deploys to Vercel with no configuration.
 
 ## Layout
 
-- `src/app/` — routes: `/`, `/new/[gameType]`, `/game/[id]`. Thin client pages that render screens.
+- `src/app/` — routes: `/`, `/new/[gameType]`, `/game?id=…`. All pre-rendered at build time (needed for offline). Thin pages that render screens.
 - `src/screens/` — Home, New game (player names), Game shell.
 - `src/core/` — game-agnostic model and storage
   - `types.ts` — `GameRecord` / `Round` / `Player`. Game-specific data lives in `settings` and `round.data`.
@@ -23,9 +23,15 @@ Deploys to Vercel with no configuration.
   - `identity.ts` — per-device author id stamped on every write.
 - `src/games/<game>/` — one self-contained module per game: `rules.ts` (pure scoring + tests), settings form, play screen. Registered in `src/games/registry.ts`.
 
+## Offline
+
+`public/sw.js` caches every page and asset on first visit, so the app opens with no connection (game data is already local). It's registered by `src/app/ServiceWorker.tsx` in production builds only. Each deploy gets a fresh cache, versioned by the Vercel commit SHA. A new version takes effect the next time the app is fully closed and reopened.
+
+Keep every route static. A route rendered on the server at request time can't be served offline for URLs the worker hasn't seen. New pages also need adding to `OFFLINE_ROUTES`; game setup pages are added automatically from `GAME_TYPE_IDS`.
+
 ## Adding a game
 
-Create `src/games/<id>/` exporting a `GameDefinition` (see `games/types.ts`), and swap its `comingSoon` entry in the registry for it.
+Add its id to `GAME_TYPE_IDS` in `src/core/types.ts`, create `src/games/<id>/` exporting a `GameDefinition` (see `games/types.ts`), and add it to `src/games/registry.ts`.
 
 ## Toward multi-device sync
 

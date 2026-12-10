@@ -12,7 +12,8 @@
  *    model doesn't need to change as new games are added.
  */
 
-export type GameTypeId = 'dutch-blitz' | 'wild-rummy' | 'five-hundred'
+export const GAME_TYPE_IDS = ['dutch-blitz', 'wild-rummy', 'five-hundred'] as const
+export type GameTypeId = (typeof GAME_TYPE_IDS)[number]
 
 export interface Player {
   id: string

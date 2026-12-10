@@ -1,12 +1,15 @@
-'use client'
+import { GAME_TYPE_IDS } from '../../../core/types'
+import { NewGameRoute } from './NewGameRoute'
 
-import { notFound, useParams } from 'next/navigation'
-import { getGame } from '../../../games/registry'
-import { NewGame } from '../../../screens/NewGame'
+// Every game's setup page is pre-rendered at build time so the service worker
+// can cache it for offline use.
+export const dynamicParams = false
 
-export default function Page() {
-  const { gameType } = useParams<{ gameType: string }>()
-  const def = getGame(gameType)
-  if (!def) notFound()
-  return <NewGame key={def.id} def={def} />
+export function generateStaticParams() {
+  return GAME_TYPE_IDS.map((gameType) => ({ gameType }))
+}
+
+export default async function Page({ params }: { params: Promise<{ gameType: string }> }) {
+  const { gameType } = await params
+  return <NewGameRoute gameType={gameType} />
 }

@@ -25,7 +25,7 @@ export function GameScreen({ id }: { id: string }) {
         gameStore.update(id, (x) => (x.status === 'finished' ? x : m.setStatus(x, 'finished')))
         const next = createGame(g.type, g.players, g.settings)
         gameStore.put(next)
-        router.push(`/game/${next.id}`)
+        router.push(`/game?id=${next.id}`)
       },
     }),
     [id, router],
