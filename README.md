@@ -6,6 +6,7 @@ Phone-first scorekeeping for card games. Next.js (App Router). Scores are stored
 npm install
 npm run dev      # http://localhost:3000, or the next free port; check the output
 npm test         # scoring rules (vitest)
+npm run lint     # ESLint, including the Safari 15 API checks
 npm run build
 npm start        # production server; also falls forward if the port is taken (scripts/start.mjs)
 ```
@@ -28,6 +29,14 @@ Deploys to Vercel with no configuration.
 `public/sw.js` caches every page and asset on first visit, so the app opens with no connection (game data is already local). It's registered by `src/app/ServiceWorker.tsx` in production builds only. Each deploy gets a fresh cache, versioned by the Vercel commit SHA. A new version takes effect the next time the app is fully closed and reopened.
 
 Keep every route static. A route rendered on the server at request time can't be served offline for URLs the worker hasn't seen. New pages also need adding to `OFFLINE_ROUTES`; game setup pages are added automatically from `GAME_TYPE_IDS`.
+
+## Browser support: Safari 15
+
+Every change must work on Safari 15.0 (iOS 15), per `browserslist` in `package.json`, so older iPhones keep working. Same baseline as 4-Play (word-tiles).
+
+- TypeScript and SWC downlevel syntax, but not runtime APIs. Next.js only polyfills a few (`Array#at`, `Object.hasOwn`, `Object.fromEntries`; see `node_modules/next/dist/build/polyfills/polyfill-module.js`).
+- Don't use APIs newer than Safari 15.0 in `src/` or `public/sw.js`, e.g. `String#at`, `findLast`, `toSorted`, `structuredClone`, `Object.groupBy`, regex lookbehind, `scrollTo({ behavior: 'instant' })` (throws; set `scrollLeft` instead). Feature-detect with a fallback when needed (as `src/core/ids.ts` does for `crypto.randomUUID`). Check MDN's compatibility table for anything ES2022 or later, and for CSS (`:has()`, container queries, `svh`/`dvh` need a fallback; `mask-image` needs the `-webkit-` prefix before 15.4; `overscroll-behavior` needs Safari 16).
+- `npm run lint` flags the common ones (see `eslint.config.mjs`). The check matches method names without types, so a safe call that shares a name (`Array#at`) needs a different spelling. If you need a new API, add it to that list and use a fallback.
 
 ## Adding a game
 

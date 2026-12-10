@@ -36,6 +36,9 @@ export interface PlayerToken {
  * Each game is a self-contained module: its own settings, round data shape,
  * scoring rules and entry UX. The core app knows nothing about scoring.
  */
+// `any` defaults let the registry hold games with different settings and round
+// types; `unknown` can't, because the callbacks take S and R as parameters.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export interface GameDefinition<S = any, R = any> {
   id: GameTypeId
   name: string

@@ -2,13 +2,26 @@
 const KEY = 'scorekeeper:v1:recentPlayers'
 const MAX = 16
 
-export function getRecentPlayers(): string[] {
+/** The stored list as raw JSON: a stable value for useSyncExternalStore. */
+export function readRecentPlayersRaw(): string | null {
   try {
-    const v = JSON.parse(localStorage.getItem(KEY) ?? '[]')
+    return localStorage.getItem(KEY)
+  } catch {
+    return null
+  }
+}
+
+export function parseRecentPlayers(raw: string | null): string[] {
+  try {
+    const v = JSON.parse(raw ?? '[]')
     return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []
   } catch {
     return []
   }
+}
+
+export function getRecentPlayers(): string[] {
+  return parseRecentPlayers(readRecentPlayersRaw())
 }
 
 export function rememberPlayers(names: string[]) {

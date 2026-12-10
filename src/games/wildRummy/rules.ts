@@ -34,7 +34,8 @@ export const MAX_HAND_POINTS = 6 * 20 + (HAND_SIZE - 6) * 10
 /** Counts of each card left in a player's hand. */
 export type CardTally = Partial<Record<CardKey, number>>
 
-export interface WildRummySettings {}
+/** Wild Rummy has no settings. */
+export type WildRummySettings = Record<string, never>
 
 export interface WildRummyPlayerHand {
   points: number

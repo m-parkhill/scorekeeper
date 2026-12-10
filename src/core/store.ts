@@ -86,7 +86,8 @@ class LocalStorageGameStore implements GameStore {
   }
 
   remove(id: string) {
-    const { [id]: _removed, ...rest } = this.games
+    const rest = { ...this.games }
+    delete rest[id]
     this.games = rest
     this.commit()
   }

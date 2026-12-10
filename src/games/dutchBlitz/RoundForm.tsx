@@ -127,7 +127,7 @@ export function RoundForm({ players, roundNumber, initial, previous, onSave, onC
         )
       })}
 
-      {nobodyBlitzed && <p className="hint warn">No one has 0 left in their Blitz pile. That's fine if the round stalled out.</p>}
+      {nobodyBlitzed && <p className="hint warn">No one has 0 left in their Blitz pile. That&apos;s fine if the round stalled out.</p>}
 
       {onDelete && (
         <button className="btn danger-text" onClick={onDelete}>

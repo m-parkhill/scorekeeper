@@ -1,12 +1,15 @@
 import { useRouter } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { PLAYER_COLORS } from '../core/colors'
 import { createGame } from '../core/createGame'
 import { newId } from '../core/ids'
-import { getRecentPlayers, rememberPlayers } from '../core/recentPlayers'
+import { parseRecentPlayers, readRecentPlayersRaw, rememberPlayers } from '../core/recentPlayers'
 import { gameStore } from '../core/store'
 import type { GameDefinition } from '../games/types'
 import { TopBar } from '../ui/TopBar'
+
+// The list only changes when a game starts, which leaves this screen.
+const noSubscribe = () => () => {}
 
 interface Row {
   key: string
@@ -24,9 +27,9 @@ export function NewGame({ def }: { def: GameDefinition }) {
   const [picking, setPicking] = useState<string | null>(null)
   const [settings, setSettings] = useState(def.defaultSettings)
   const router = useRouter()
-  // Read after mount so server and client first renders match.
-  const [recent, setRecent] = useState<string[]>([])
-  useEffect(() => setRecent(getRecentPlayers()), [])
+  // Empty on the server and during hydration, so server and client first renders match.
+  const recentRaw = useSyncExternalStore(noSubscribe, readRecentPlayersRaw, () => null)
+  const recent = useMemo(() => parseRecentPlayers(recentRaw), [recentRaw])
   const inputs = useRef<Record<string, HTMLInputElement | null>>({})
 
   const used = new Set(rows.map((r) => r.name.trim().toLowerCase()))
@@ -49,7 +52,7 @@ export function NewGame({ def }: { def: GameDefinition }) {
     if (!name) setTimeout(() => inputs.current[key]?.focus(), 0)
   }
 
-  const useSuggestion = (name: string) => {
+  const addSuggestedPlayer = (name: string) => {
     const empty = rows.find((r) => !r.name.trim())
     if (empty) setRows((rs) => rs.map((r) => (r.key === empty.key ? { ...r, name } : r)))
     else addRow(name)
@@ -173,7 +176,7 @@ export function NewGame({ def }: { def: GameDefinition }) {
             <div className="muted small">Recent players</div>
             <div className="chips wrap">
               {suggestions.map((n) => (
-                <button key={n} className="chip" onClick={() => useSuggestion(n)}>
+                <button key={n} className="chip" onClick={() => addSuggestedPlayer(n)}>
                   {n}
                 </button>
               ))}
