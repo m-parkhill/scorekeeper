@@ -1,3 +1,4 @@
+import { AccountEntry } from '../account/AccountEntry'
 import { useGames } from '../core/store'
 import Link from 'next/link'
 import type { GameRecord } from '../core/types'
@@ -12,7 +13,10 @@ export function Home() {
   return (
     <div className="screen">
       <header className="home-head">
-        <h1>Scorekeeper</h1>
+        <div className="home-title">
+          <h1>Scorekeeper</h1>
+          <AccountEntry />
+        </div>
         <p className="muted">What are we playing?</p>
       </header>
 

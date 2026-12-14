@@ -9,8 +9,14 @@
  *  - Pages: network first (with a short timeout for bad signal), falling back
  *    to the cached copy. Query strings are ignored, so /game?id=… uses the
  *    cached /game page.
- *  - /_next/static/*: content-hashed and immutable, so cache first.
+ *  - /_next/static/*: content-hashed and immutable, so cache first. Install
+ *    precaches those each page references, plus lazy chunks they name.
  *  - Everything else same-origin: cached copy immediately, refreshed in the background.
+ *  - Other origins, including the accounts service (accounts.wordspy.ca, or
+ *    NEXT_PUBLIC_ACCOUNTS_URL locally): never intercepted or cached, so
+ *    /api/me and sign-in always hit the network. The signed-in profile shown
+ *    offline comes from the accounts kit's localStorage cache, not from here.
+ *    Covered by src/account/sw.test.ts.
  */
 
 const params = new URL(self.location.href).searchParams
@@ -46,11 +52,40 @@ async function precache() {
     }),
   )
   await cache.addAll([...assets])
+  await precacheLazyChunks(cache, assets)
+}
+
+/**
+ * Code-split chunks loaded on demand (e.g. the account menu, src/account/) are
+ * named only inside other chunks, as "static/chunks/<hash>.js". Follow those
+ * so they work offline too. Best-effort: a miss here never fails the install.
+ */
+async function precacheLazyChunks(cache, assets) {
+  const seen = new Set(assets)
+  let scan = [...assets].filter((a) => a.endsWith('.js'))
+  for (let depth = 0; depth < 3 && scan.length > 0; depth++) {
+    const found = []
+    for (const asset of scan) {
+      const res = await cache.match(asset)
+      if (!res) continue
+      const js = await res.text()
+      for (const m of js.matchAll(/["']static\/chunks\/[\w.-]+\.(?:js|css)["']/g)) {
+        const url = `/_next/${m[0].slice(1, -1)}`
+        if (seen.has(url)) continue
+        seen.add(url)
+        found.push(url)
+      }
+    }
+    await Promise.all(found.map((url) => cache.add(url).catch(() => {})))
+    scan = found.filter((url) => url.endsWith('.js'))
+  }
 }
 
 self.addEventListener('fetch', (event) => {
   const req = event.request
   const url = new URL(req.url)
+  // Same-origin GETs only. Returning without respondWith() leaves the request
+  // to the browser, untouched; this is what keeps the accounts service live.
   if (req.method !== 'GET' || url.origin !== self.location.origin) return
 
   if (req.mode === 'navigate') {
