@@ -12,6 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@wordspy/accounts": "git+https://github.com/m-parkhill/wordspy-accounts-kit.git#v1",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
@@ -22,6 +23,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^10.16.0",
     "eslint-config-next": "^16.5.1",
+    "jsdom": "^25.0.1",
     "typescript": "5.6.3",
     "vitest": "2.1.8"
   },
