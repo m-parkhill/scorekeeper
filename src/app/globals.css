@@ -163,6 +163,19 @@ input { font: inherit; color: inherit; }
 .home-head { padding-top: 28px; }
 .home-head h1 { margin: 0; font-size: 1.9rem; }
 .home-head p { margin: 4px 0 0; }
+.home-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+/* Optional wordspy.ca account (src/account/). The kit sets layout inline; these set the look. */
+.account-button {
+  min-height: 40px; max-width: 55%;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.9rem; font-weight: 600;
+  white-space: nowrap; overflow: hidden;
+}
+.account-button[data-wordspy-account='signed-out'] { padding: 4px 14px; color: var(--accent) !important; }
+.account-button:active { background: var(--surface-2); }
 
 .game-tiles { display: grid; gap: 10px; }
 .game-tile {
