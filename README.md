@@ -22,6 +22,7 @@ Deploys to Vercel with no configuration.
   - `store.ts` — `GameStore` interface + localStorage implementation. Hooks return `null` while loading (server render / hydration).
   - `mutations.ts` — every change is a named, pure operation (addRound, updateRound, …).
   - `identity.ts` — per-device author id stamped on every write.
+- `src/account/` — optional wordspy.ca sign-in (see [Accounts](#accounts)).
 - `src/games/<game>/` — one self-contained module per game: `rules.ts` (pure scoring + tests), settings form, play screen. Registered in `src/games/registry.ts`.
 
 ## Offline
@@ -29,6 +30,34 @@ Deploys to Vercel with no configuration.
 `public/sw.js` caches every page and asset on first visit, so the app opens with no connection (game data is already local). It's registered by `src/app/ServiceWorker.tsx` in production builds only. Each deploy gets a fresh cache, versioned by the Vercel commit SHA. A new version takes effect the next time the app is fully closed and reopened.
 
 Keep every route static. A route rendered on the server at request time can't be served offline for URLs the worker hasn't seen. New pages also need adding to `OFFLINE_ROUTES`; game setup pages are added automatically from `GAME_TYPE_IDS`.
+
+## Accounts
+
+Signing in is optional; everything works without an account. Scorekeeper uses the shared wordspy.ca accounts service (https://accounts.wordspy.ca, repo `wordspy-accounts`) through the client kit [`@wordspy/accounts`](https://github.com/m-parkhill/wordspy-accounts-kit) (tag `v1`).
+
+- The Home screen header shows **Sign in** (a link to the accounts service's sign-in page, returning here), or your avatar and name linking to your account page. Signing out happens there.
+- `src/account/AccountEntry.tsx` loads `AccountMenu.tsx` with `next/dynamic` and `ssr: false`, so routes stay static and the kit stays out of the main bundle. If the chunk can't load or the kit throws, nothing is shown.
+- Today the account is display-only. Nothing in `src/core/` knows about it, and no game data leaves the device.
+
+**Offline.** The kit caches the last `/api/me` response in localStorage (`wordspy-accounts:me:v1`). With no connection, a previously signed-in player sees that profile with an "offline" badge until the session's `sessionExpiresAt`; after that it counts as signed out. It re-checks when the browser comes back online or the page becomes visible. Signed out and offline, nothing is shown (signing in needs the network). The cached profile is not proof of identity: a future server call must use `getAccountToken()`.
+
+**Service worker.** `public/sw.js` only handles same-origin GET requests, so it never intercepts or caches anything from the accounts origin: `/api/me`, tokens and the sign-in pages always go to the network. Offline display comes from the kit's localStorage cache, not the worker. Because the account menu is a lazily loaded chunk that no page's HTML names, install also precaches chunks named inside other chunks, so the menu works offline straight after an install or update. Cache versioning is unchanged (`scorekeeper-<build>`, older caches dropped on activate). `src/account/sw.test.ts` covers all of this.
+
+**Configuration.** `NEXT_PUBLIC_ACCOUNTS_URL` sets the accounts origin (default `https://accounts.wordspy.ca`; anything that isn't an http(s) URL falls back to it). It's inlined at build time, so set it before `npm run build` / `npm run dev`. The app sets no Content Security Policy today; if one is added, put this origin in `connect-src`. The accounts service must list this app's origin in `TRUSTED_ORIGINS` (production already includes `https://score.wordspy.ca`).
+
+**Installing the kit.** It's a git dependency over HTTPS (`git+https://github.com/m-parkhill/wordspy-accounts-kit.git#v1`) because Vercel has no SSH key. npm rewrites the lockfile's `resolved` for GitHub to `git+ssh://` whenever it writes the lockfile; installs still work without SSH (npm fetches GitHub over HTTPS), but switch it back to `git+https://` before committing. To pick up a new `v1`, run `npm update @wordspy/accounts`.
+
+**Testing locally.**
+
+- `npm test` mocks `/api/me` (signed in, signed out, offline with a cached profile, expired cache, 503) in `src/account/AccountMenu.test.tsx`.
+- Against a real service: run `wordspy-accounts` locally against its local Docker database (never production), on e.g. port 3104 with `TRUSTED_ORIGINS` set to this app's local origin, `PASSKEY_RP_ID=localhost` and `COOKIE_DOMAIN` empty. Then:
+
+  ```sh
+  NEXT_PUBLIC_ACCOUNTS_URL=http://localhost:3104 npm run build
+  npx next start -H localhost -p 3024   # the origin in TRUSTED_ORIGINS
+  ```
+
+  Use a production build to test offline (the service worker isn't registered in dev). In Chrome DevTools, Network → Offline, then reload: the profile should show with the "offline" badge. `localhost` ports are same-site, so the session cookie works across them.
 
 ## Browser support: Safari 15
 
@@ -45,3 +74,5 @@ Add its id to `GAME_TYPE_IDS` in `src/core/types.ts`, create `src/games/<id>/` e
 ## Toward multi-device sync
 
 Already in place: UUIDs on every entity, per-round records with `updatedAt`/`updatedBy`, mutations as discrete operations, and a storage interface with subscribe/notify. To sync: add route handlers under `src/app/api/` backed by a database, implement `GameStore` against them (keeping the local cache for offline use), merge rounds by id, and resolve same-round edits last-write-wins.
+
+**Accounts and author ids.** Writes are stamped with a per-device author id (`src/core/identity.ts`), not the account, and that stays so for now: the account isn't linked to anything stored. When sync arrives, a signed-in device can register its author id with the server (a `device` row: author id → account id, sent with a fresh `getAccountToken()` JWT and verified server-side with `verifyAccountToken()`). Past and future writes from that device are then attributed to the account through that mapping, without rewriting stored rounds or changing their format. A player with several devices has several author ids mapped to one account; signing out stops new registrations but keeps the device's id. Never derive identity from the cached profile.
