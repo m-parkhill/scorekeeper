@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@wordspy/accounts": "git+https://github.com/m-parkhill/wordspy-accounts-kit.git#v1",
+    "@wordspy/accounts": "https://codeload.github.com/m-parkhill/wordspy-accounts-kit/tar.gz/refs/tags/v1.0.1",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
