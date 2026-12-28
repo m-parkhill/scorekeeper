@@ -13,6 +13,10 @@ configureAccounts({ accountsOrigin: ACCOUNTS_ORIGIN })
  * showing the cached profile. Renders nothing until the state is known, and
  * nothing when signed out and offline. Loaded lazily by AccountEntry.
  *
+ * Both links carry the current page as returnTo (the kit's default), so sign-in
+ * comes back here, and the account page shows a "Back to" link and returns
+ * here after signing out.
+ *
  * Display only: nothing in the app depends on being signed in.
  */
 export default function AccountMenu() {
