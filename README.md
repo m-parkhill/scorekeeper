@@ -5,13 +5,16 @@ Phone-first scorekeeping for card games. Next.js (App Router). Scores are stored
 ```sh
 npm install
 npm run dev      # http://localhost:3000, or the next free port; check the output
-npm test         # scoring rules (vitest)
+npm test         # unit tests (vitest), including the lockfile check
 npm run lint     # ESLint, including the Safari 15 API checks
+npm run typecheck
 npm run build
 npm start        # production server; also falls forward if the port is taken (scripts/start.mjs)
 ```
 
 Deploys to Vercel with no configuration.
+
+**CI.** `.github/workflows/test.yml` runs on every push and pull request: `npm ci`, `npm audit --omit=dev --audit-level=high`, lint, typecheck, unit tests and a production build. It needs no secrets. Actions are pinned by commit SHA; bump the SHA and its version comment together.
 
 ## Layout
 
@@ -33,9 +36,9 @@ Keep every route static. A route rendered on the server at request time can't be
 
 ## Accounts
 
-Signing in is optional; everything works without an account. Scorekeeper uses the shared wordspy.ca accounts service (https://accounts.wordspy.ca, repo `wordspy-accounts`) through the client kit [`@wordspy/accounts`](https://github.com/m-parkhill/wordspy-accounts-kit) (tag `v1`).
+Signing in is optional; everything works without an account. Scorekeeper uses the shared wordspy.ca accounts service (https://accounts.wordspy.ca, repo `wordspy-accounts`) through the client kit [`@wordspy/accounts`](https://github.com/m-parkhill/wordspy-accounts-kit) (v1.0.1).
 
-- The Home screen header shows **Sign in** (a link to the accounts service's sign-in page, returning here), or your avatar and name linking to your account page. Signing out happens there.
+- The Home screen header shows **Sign in** (a link to the accounts service's sign-in page, returning here), or your avatar and name linking to your account page. Signing out happens there. Both links carry the current page as `returnTo` (the kit's `<AccountButton/>` default), so the account page shows a link back here and signing out returns here. Any new link to the account page should do the same: use `<AccountButton/>` or `accountPageUrl()` from the kit (it defaults to the current page).
 - `src/account/AccountEntry.tsx` loads `AccountMenu.tsx` with `next/dynamic` and `ssr: false`, so routes stay static and the kit stays out of the main bundle. If the chunk can't load or the kit throws, nothing is shown.
 - Today the account is display-only. Nothing in `src/core/` knows about it, and no game data leaves the device.
 
@@ -45,11 +48,17 @@ Signing in is optional; everything works without an account. Scorekeeper uses th
 
 **Configuration.** `NEXT_PUBLIC_ACCOUNTS_URL` sets the accounts origin (default `https://accounts.wordspy.ca`; anything that isn't an http(s) URL falls back to it). It's inlined at build time, so set it before `npm run build` / `npm run dev`. The app sets no Content Security Policy today; if one is added, put this origin in `connect-src`. The accounts service must list this app's origin in `TRUSTED_ORIGINS` (production already includes `https://score.wordspy.ca`).
 
-**Installing the kit.** It's a git dependency over HTTPS (`git+https://github.com/m-parkhill/wordspy-accounts-kit.git#v1`) because Vercel has no SSH key. npm rewrites the lockfile's `resolved` for GitHub to `git+ssh://` whenever it writes the lockfile; installs still work without SSH (npm fetches GitHub over HTTPS), but switch it back to `git+https://` before committing. To pick up a new `v1`, run `npm update @wordspy/accounts`.
+**Installing the kit.** It's installed from the GitHub release tarball for an exact tag, not as a git dependency:
+
+```json
+"@wordspy/accounts": "https://codeload.github.com/m-parkhill/wordspy-accounts-kit/tar.gz/refs/tags/v1.0.1"
+```
+
+The lockfile then pins that https URL with an `integrity` hash, so `npm ci` works on Vercel and in CI without an SSH key and npm never rewrites it to `git+ssh://`. To upgrade, change the tag in that URL and run `npm install` (e.g. `npm install @wordspy/accounts@https://codeload.github.com/m-parkhill/wordspy-accounts-kit/tar.gz/refs/tags/v1.0.2`), then check the kit's CHANGELOG. `npm update` won't move it: the URL is the version. `src/lockfile.test.ts` fails if any package resolves from git (`git+ssh`, `git+https`, `github:`) or the kit doesn't come from a `v<semver>` tag tarball with an integrity hash.
 
 **Testing locally.**
 
-- `npm test` mocks `/api/me` (signed in, signed out, offline with a cached profile, expired cache, 503) in `src/account/AccountMenu.test.tsx`.
+- `npm test` mocks `/api/me` (signed in, signed out, offline with a cached profile, expired cache, 503) in `src/account/AccountMenu.test.tsx`, and checks the links carry `returnTo`. It resets the kit with `vi.resetModules()` (see `vitest.config.mts`); for resets without reloading modules, use `resetAccounts()` from `@wordspy/accounts/testing`, never the kit's internals.
 - Against a real service: run `wordspy-accounts` locally against its local Docker database (never production), on e.g. port 3104 with `TRUSTED_ORIGINS` set to this app's local origin, `PASSKEY_RP_ID=localhost` and `COOKIE_DOMAIN` empty. Then:
 
   ```sh
