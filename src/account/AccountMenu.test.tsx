@@ -109,13 +109,14 @@ describe('AccountMenu', () => {
     expect(localStorage.getItem(CACHE_KEY)).toBeNull()
   })
 
-  it('signed in: shows the name, links to the account page, and caches the profile', async () => {
+  it('signed in: shows the name, links to the account page (returning here), and caches the profile', async () => {
     fetchMock.mockResolvedValue(json(signedIn()))
     const link = await renderMenu()
     expect(link?.dataset.wordspyAccount).toBe('signed-in')
     expect(link?.textContent).toContain('Robin')
     expect(link?.textContent).not.toContain('offline')
-    expect(link?.href).toBe('https://accounts.wordspy.ca/account')
+    // returnTo gives the account page a "Back to" link, and signing out there comes back here.
+    expect(link?.href).toBe(`https://accounts.wordspy.ca/account?returnTo=${encodeURIComponent(location.href)}`)
     expect(JSON.parse(localStorage.getItem(CACHE_KEY) ?? 'null')).toMatchObject({ signedIn: true, user })
   })
 
@@ -126,6 +127,7 @@ describe('AccountMenu', () => {
     expect(link?.dataset.wordspyAccount).toBe('offline')
     expect(link?.textContent).toContain('Robin')
     expect(link?.textContent).toContain('offline')
+    expect(link?.href).toBe(`https://accounts.wordspy.ca/account?returnTo=${encodeURIComponent(location.href)}`)
     // The cache is kept for next time.
     expect(localStorage.getItem(CACHE_KEY)).not.toBeNull()
   })
